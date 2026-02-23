@@ -1,0 +1,361 @@
+Perfect. I’ll answer everything clearly first. Then I’ll give you the full project structure at once.
+
+---
+
+# 1️⃣ PostgreSQL vs MongoDB — Which Is Better For You?
+
+You’re building:
+
+* Document processing
+* Jobs
+* Parts
+* Status tracking
+* Tool system
+* Background workers
+
+This is structured relational data.
+
+---
+
+## 🥇 PostgreSQL
+
+### ✅ Pros
+
+* Strong relational design (users → documents → parts → jobs)
+* ACID transactions (important for job state)
+* Better for dashboards
+* Better for analytics later
+* Industry standard for SaaS
+* Easier job locking patterns
+
+### ❌ Cons
+
+* Slightly more schema planning required
+* Less flexible for random data
+
+---
+
+## 🥈 MongoDB
+
+### ✅ Pros
+
+* Flexible schema
+* Easier at beginning
+* JSON-like structure
+
+### ❌ Cons
+
+* Harder relational joins
+* Job consistency trickier
+* Less structured for SaaS systems
+
+---
+
+## 🎯 For YOUR System
+
+Choose: **PostgreSQL**
+
+Why?
+Your system is relational:
+
+* 1 user → many documents
+* 1 document → many parts
+* 1 part → many jobs
+
+Postgres fits this naturally.
+
+---
+
+# 2️⃣ We Choose PostgreSQL ✅
+
+---
+
+# 3️⃣ List of Things You Must Install (Windows 10 x64)
+
+Install these:
+
+1. Python 3.11+
+2. Git
+3. PostgreSQL
+4. Redis (Windows version or WSL)
+5. Tesseract OCR
+6. qpdf
+
+Optional but useful:
+7. pgAdmin (comes with Postgres)
+8. VS Code
+
+---
+
+# 4️⃣ Sync vs Async — Which Performs Better?
+
+Your system includes:
+
+* File uploads
+* Long-running OCR
+* Background tasks
+* Queue workers
+
+Here’s the truth:
+
+### API Layer → ASYNC
+
+Use FastAPI async endpoints.
+
+Why?
+Better handling of concurrent uploads.
+
+---
+
+### Worker Layer → SYNC
+
+Celery workers are sync and CPU-bound.
+
+OCR is CPU-heavy.
+Async doesn’t help CPU tasks.
+
+So:
+
+* API = async
+* Worker = sync (multiprocessing)
+
+That is the correct architecture.
+
+---
+
+# 5️⃣ Windows 10 Consideration
+
+Windows is fine for development.
+
+For Redis:
+
+* Either use Redis Windows port
+* OR install WSL (recommended long term)
+
+For production later:
+
+* Linux will be used.
+  But code stays same.
+
+---
+
+Now I will give you the full project structure and blueprint.
+
+No extra commentary.
+
+---
+
+# 📦 FULL LOCAL PROJECT STRUCTURE (Production Style)
+
+```
+ocr_platform/
+│
+├── app/
+│   ├── main.py
+│   │
+│   ├── core/
+│   │   ├── config.py
+│   │   ├── security.py
+│   │   ├── logging.py
+│   │
+│   ├── api/
+│   │   ├── deps.py
+│   │   ├── routes/
+│   │   │   ├── auth.py
+│   │   │   ├── documents.py
+│   │   │   ├── upload.py
+│   │   │   ├── tools.py
+│   │
+│   ├── database/
+│   │   ├── base.py
+│   │   ├── session.py
+│   │
+│   ├── models/
+│   │   ├── user.py
+│   │   ├── document.py
+│   │   ├── document_part.py
+│   │   ├── job.py
+│   │
+│   ├── schemas/
+│   │   ├── user_schema.py
+│   │   ├── document_schema.py
+│   │   ├── job_schema.py
+│   │
+│   ├── services/
+│   │   ├── storage_service.py
+│   │   ├── telegram_service.py
+│   │   ├── pdf_split_service.py
+│   │   ├── ocr_service.py
+│   │   ├── job_service.py
+│   │
+│   ├── workers/
+│   │   ├── celery_app.py
+│   │   ├── tasks.py
+│
+│   ├── utils/
+│   │   ├── file_utils.py
+│   │   ├── size_utils.py
+│   │   ├── validators.py
+│
+├── bot/
+│   ├── bot_main.py
+│   ├── handlers.py
+│
+├── scripts/
+│   ├── create_db.py
+│
+├── uploads/
+│
+├── .env
+├── requirements.txt
+└── README.md
+```
+
+---
+
+# 📊 Database Tables (PostgreSQL)
+
+## users
+
+```
+id (uuid)
+email
+telegram_id
+hashed_password
+plan
+created_at
+```
+
+## documents
+
+```
+id (uuid)
+user_id (fk)
+original_filename
+original_size
+status
+total_parts
+created_at
+```
+
+## document_parts
+
+```
+id (uuid)
+document_id (fk)
+part_number
+page_start
+page_end
+telegram_file_id
+status
+created_at
+```
+
+## jobs
+
+```
+id (uuid)
+document_part_id (fk)
+tool_name
+status
+started_at
+finished_at
+error_message
+```
+
+---
+
+# 🔁 Job Flow Logic
+
+Upload →
+Create document record →
+If size > 100MB →
+Queue split task →
+Create parts →
+Queue OCR task per part →
+Upload result →
+Update DB
+
+---
+
+# 🔌 Services Responsibility
+
+pdf_split_service.py
+
+* Count pages
+* Estimate chunk size
+* Split via qpdf
+
+ocr_service.py
+
+* Convert page to image
+* Run Tesseract
+* Return text
+
+telegram_service.py
+
+* Upload file
+* Store file_id
+* Download by file_id
+
+storage_service.py
+
+* Abstract layer (future S3 ready)
+
+---
+
+# ⚙️ Celery Setup
+
+celery_app.py
+
+* Connect to Redis
+* Register tasks
+
+tasks.py
+
+* split_document_task
+* ocr_part_task
+* merge_results_task
+
+---
+
+# 🖥 Running Locally
+
+Terminal 1:
+
+```
+uvicorn app.main:app --reload
+```
+
+Terminal 2:
+
+```
+celery -A app.workers.celery_app worker --loglevel=info
+```
+
+Terminal 3:
+
+```
+redis-server
+```
+
+Terminal 4:
+
+```
+python bot/bot_main.py
+```
+
+---
+
+# 🔥 Core Tech Stack Summary
+
+Backend: FastAPI (async)
+Worker: Celery (sync CPU-bound)
+Queue: Redis
+DB: PostgreSQL
+OCR: Tesseract
+Splitter: qpdf
+Storage: Telegram
+Bot: Telegram Bot API
+
+---

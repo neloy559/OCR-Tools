@@ -1,0 +1,5 @@
+/* App-level layout styles */
+.app-wrapper {
+  display: flex;
+  min-height: 100vh;
+}

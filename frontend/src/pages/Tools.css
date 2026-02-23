@@ -1,0 +1,210 @@
+/* =============================================
+   Tools Page Styles
+   ============================================= */
+
+.tools-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.tools-page__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.tools-page__title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--neutral-800);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.02em;
+}
+
+.tools-page__title-icon {
+    color: var(--primary-500);
+}
+
+.tools-page__subtitle {
+    font-size: 0.88rem;
+    color: var(--neutral-500);
+    margin-top: 4px;
+}
+
+/* --- Tools Grid --- */
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+/* --- Tool Card --- */
+.tool-card {
+    position: relative;
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(139, 92, 246, 0.06);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: all var(--transition-base);
+    cursor: default;
+}
+
+.tool-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(139, 92, 246, 0.12);
+}
+
+.tool-card--locked {
+    opacity: 0.7;
+}
+
+.tool-card--locked:hover {
+    box-shadow: var(--shadow-card);
+}
+
+.tool-card__gradient-bar {
+    height: 4px;
+    width: 100%;
+}
+
+.tool-card__content {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tool-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.tool-card__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.tool-card__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.tool-card__tag--active {
+    background: var(--success-50);
+    color: var(--success-600);
+    border: 1px solid var(--success-200);
+}
+
+.tool-card__tag--beta {
+    background: var(--warning-50);
+    color: var(--warning-500);
+    border: 1px solid var(--warning-200);
+}
+
+.tool-card__tag--locked {
+    background: var(--neutral-100);
+    color: var(--neutral-500);
+    border: 1px solid var(--neutral-200);
+}
+
+.tool-card__name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--neutral-800);
+    letter-spacing: -0.01em;
+}
+
+.tool-card__desc {
+    font-size: 0.82rem;
+    color: var(--neutral-500);
+    line-height: 1.5;
+}
+
+.tool-card__stats {
+    display: flex;
+    gap: 20px;
+    padding-top: 4px;
+}
+
+.tool-card__stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.tool-card__stat-value {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--neutral-800);
+    font-family: var(--font-mono);
+    letter-spacing: -0.02em;
+}
+
+.tool-card__stat-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--neutral-400);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.tool-card__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--primary-200);
+    background: var(--primary-50);
+    color: var(--primary-600);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    margin-top: 4px;
+}
+
+.tool-card__btn:hover {
+    background: var(--primary-500);
+    color: white;
+    border-color: var(--primary-500);
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+}
+
+.tool-card__btn--locked {
+    background: var(--neutral-100);
+    color: var(--neutral-400);
+    border-color: var(--neutral-200);
+    cursor: not-allowed;
+}
+
+.tool-card__btn--locked:hover {
+    background: var(--neutral-100);
+    color: var(--neutral-400);
+    border-color: var(--neutral-200);
+    box-shadow: none;
+}
+
+@media (max-width: 768px) {
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
+}
